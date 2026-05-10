@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מצגת מדעי המחשב - פעולות ב-C#</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;600;800&display=swap');
+        
+        body {
+            font-family: 'Heebo', sans-serif;
+            overflow: hidden; 
+            background-color: #f3f4f6;
+        }
+
+        .slide {
+            display: none;
+            height: 100vh;
+            width: 100vw;
+            padding: 2rem 4rem;
+            animation: fadeIn 0.5s ease-in-out;
+            overflow-y: auto; 
+        }
+
+        .slide.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        pre {
+            direction: ltr;
+            text-align: left;
+            background-color: #1e1e1e;
+            color: #d4d4d4;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            font-family: 'Consolas', monospace;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        /* Syntax highlighting */
+        .keyword { color: #569cd6; font-weight: bold; }
+        .type { color: #4ec9b0; }
+        .string { color: #ce9178; }
+        .comment { color: #6a9955; font-style: italic; }
+        .method { color: #dcdcaa; font-weight: bold; }
+        .main-method { color: #f0aa4c; font-weight: bold; font-size: 1.1em; text-decoration: underline;}
+
+        .solution-content {
+            display: none;
+            margin-top: 1rem;
+            border-top: 2px dashed #cbd5e1;
+            padding-top: 1rem;
+        }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #888; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #555; }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 relative">
+
+    <!-- Navigation Controls -->
+    <div class="fixed bottom-4 left-0 right-0 flex justify-center items-center gap-6 z-50 pointer-events-none">
+        <div class="bg-white/90 backdrop-blur px-6 py-3 rounded-full shadow-lg flex gap-4 pointer-events-auto border border-gray-200">
+            <button onclick="prevSlide()" class="text-blue-600 hover:text-blue-800 transition px-2" title="שקופית קודמת">
+                <i class="fas fa-chevron-right fa-lg"></i>
+            </button>
+            <span id="slideCounter" class="font-bold text-gray-700 min-w-[50px] text-center">1 / 18</span>
+            <button onclick="nextSlide()" class="text-blue-600 hover:text-blue-800 transition px-2" title="שקופית הבאה">
+                <i class="fas fa-chevron-left fa-lg"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Slides Container -->
+    <div id="presentation">
+
+        <!-- Slide 1: Title -->
+        <div class="slide active bg-gradient-to-br from-blue-900 to-blue-600 text-white justify-center items-center text-center">
+            <i class="fas fa-laptop-code text-6xl mb-6 text-blue-200"></i>
+            <h1 class="text-6xl font-extrabold mb-4 drop-shadow-lg">יסודות מדעי המחשב</h1>
+            <h2 class="text-5xl font-semibold mb-8 text-blue-100">פעולות (Methods) ב- #C</h2>
+            <p class="text-2xl max-w-2xl text-blue-50">מצגת הכנה למבחן ולבגרות (שאלון 899371) <br> כולל הסברים, דוגמאות ומאגר שאלות מדורג.</p>
+            <div class="mt-12 animate-bounce">
+                <p class="text-sm opacity-75 mb-2">לחצו על החצים או השתמשו במקלדת כדי להתחיל</p>
+                <i class="fas fa-arrow-down"></i>
+            </div>
+        </div>
+
+        <!-- Slide 2: Theory - What is a Method -->
+        <div class="slide bg-white">
+            <h2 class="text-5xl font-bold text-blue-800 mb-6 border-b-4 border-blue-500 pb-2 inline-block">מהי פעולה ולמה צריך אותה?</h2>
+            
+            <div class="grid grid-cols-2 gap-8 mt-4 flex-grow">
+                <div>
+                    <h3 class="text-3xl font-bold mb-4 text-gray-700"><i class="fas fa-lightbulb text-yellow-500 ml-2"></i>הגדרה</h3>
+                    <p class="text-2xl leading-relaxed text-gray-600 mb-6">
+                        פעולה (Method) היא קטע קוד עצמאי המבצע משימה מוגדרת וספציפית. התוכנית הראשית (Main) "קוראת" (מזמנת) לפעולה מתי שהיא זקוקה לה, <b>או שפעולה אחת קוראת לפעולה אחרת.</b>
+                    </p>
+                    
+                    <h3 class="text-3xl font-bold mb-4 text-gray-700"><i class="fas fa-check-circle text-green-500 ml-2"></i>למה זה טוב?</h3>
+                    <ul class="list-disc list-inside text-2xl leading-relaxed text-gray-600 space-y-3">
+                        <li><strong>מניעת שכפול קוד (Reusability):</strong> כותבים את הלוגיקה פעם אחת, ומשתמשים בה כמה פעמים שרוצים.</li>
+                        <li><strong>סדר וארגון (Modularity):</strong> פירוק בעיה גדולה לתת-בעיות קטנות שקל יותר לפתור.</li>
+                        <li><strong>קריאות (Readability):</strong> קל יותר לקרוא קוד שמחולק לפעולות עם שמות הגיוניים מאשר קוד אחד ארוך.</li>
+                        <li><strong>תחזוקה:</strong> קל יותר למצוא ולתקן באגים כשהקוד מופרד ליחידות קטנות.</li>
+                    </ul>
+                </div>
+                <div class="bg-blue-50 rounded-xl p-6 shadow-inner border border-blue-100 flex flex-col justify-center">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2065/2065157.png" alt="Modularity" class="w-48 h-48 object-contain mx-auto mb-6 opacity-80">
+                    <p class="text-center text-2xl font-semibold text-blue-800">חשבו על פעולה כמו על מכונת קפה:<br>מכניסים פרמטרים (מים, פולים),<br>המכונה מבצעת פעולה מורכבת,<br>ומחזירה לנו תוצאה (כוס קפה)!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: Anatomy -->
+        <div class="slide bg-white">
+            <h2 class="text-5xl font-bold text-blue-800 mb-6 border-b-4 border-blue-500 pb-2 inline-block">המבנה של פעולה ב- #C</h2>
+            
+            <div class="bg-gray-900 p-8 rounded-xl mb-8 shadow-2xl border-4 border-gray-700">
+<pre class="text-3xl leading-loose"><code><span class="keyword">public static</span> <span class="type">type</span> <span class="method">name</span>(<span class="type">type</span> name)
+{
+    <span class="comment">// גוף הפעולה - כאן נכתוב את הקוד לביצוע המשימה</span>
+    
+    <span class="keyword">return</span> value; 
+}</code></pre>
+            </div>
+
+            <div class="grid grid-cols-2 gap-6 mt-4 text-xl">
+                <div class="bg-white p-5 rounded-lg shadow border-r-4 border-indigo-500">
+                    <h3 class="font-bold text-3xl mb-2 text-indigo-700">1. סוג החזרה (type)</h3>
+                    <p>מה הפעולה "מחזירה" למי שקרא לה? 
+                    <br>• אם אינה מחזירה כלום: <code class="font-bold">void</code>.
+                    <br>• אם מחזירה ערך: נציין את סוגו (<code class="font-bold">int, double, bool, string, מערך</code>).</p>
+                </div>
+                <div class="bg-white p-5 rounded-lg shadow border-r-4 border-green-500">
+                    <h3 class="font-bold text-3xl mb-2 text-green-700">2. שם הפעולה (name)</h3>
+                    <p>שם שמתאר מה הפעולה עושה (למשל: <code>CalculateSum</code>). נהוג להתחיל באות גדולה (PascalCase).</p>
+                </div>
+                <div class="bg-white p-5 rounded-lg shadow border-r-4 border-orange-500">
+                    <h3 class="font-bold text-3xl mb-2 text-orange-700">3. רשימת פרמטרים (type name)</h3>
+                    <p>המשתנים שהפעולה צריכה לקבל כדי לעבוד (ה"חומרים" שלה). מופרדים בפסיקים. יכול להיות גם ריק <code>()</code>.</p>
+                </div>
+                <div class="bg-white p-5 rounded-lg shadow border-r-4 border-red-500">
+                    <h3 class="font-bold text-3xl mb-2 text-red-700">4. הפקודה return (value)</h3>
+                    <p>רק כאשר הפעולה מחזירה ערך לפי סוג ההחזרה (צריכה להיות התאמה מלאה). הפקודה שולחת את הערך (value) חזרה ועוצרת את הפעולה.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Example VOID -->
+        <div class="slide bg-white">
+            <h2 class="text-5xl font-bold text-red-600 mb-6 border-b-4 border-red-500 pb-2 inline-block">
+                <i class="fas fa-print ml-2"></i>דוגמה: פעולה שלא מחזירה ערך (void)
+            </h2>
+            <p class="text-3xl mb-6 text-gray-700">הפעולה מבצעת משימה (הדפסה במקרה זה) ומסתיימת ללא החזרת נתון. שימו לב לזימון מתוך ה- Main.</p>
+            
+            <div class="bg-gray-900 p-8 rounded-xl shadow-2xl border-2 border-red-900 flex-grow flex flex-col justify-center">
+<pre class="text-3xl leading-relaxed"><code><span class="comment">// 1. הגדרת הפעולה</span>
+<span class="keyword">public static void</span> <span class="method">PrintStars</span>(<span class="keyword">int</span> num)
+{
+    <span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="number">0</span>; i < num; i++)
+    {
+        Console.Write(<span class="string">"*"</span>);
+    }
+    Console.WriteLine();
+}
+
+<span class="comment">// 2. התוכנית הראשית שמזמנת את הפעולה</span>
+<span class="keyword">public static void</span> <span class="main-method">Main</span>(<span class="keyword">string</span>[] args)
+{
+    Console.WriteLine(<span class="string">"Printing 5 stars:"</span>);
+    
+    <span class="comment">/* שורת הזימון! קוראים לפעולה בשמה ושולחים את הפרמטר */</span>
+    <span class="method">PrintStars</span>(<span class="number">5</span>); 
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 5: Example RETURN -->
+        <div class="slide bg-white">
+            <h2 class="text-5xl font-bold text-green-600 mb-6 border-b-4 border-green-500 pb-2 inline-block">
+                <i class="fas fa-reply ml-2"></i>דוגמה: פעולה שמחזירה ערך
+            </h2>
+            <p class="text-3xl mb-6 text-gray-700">הפעולה מחשבת תוצאה, ו<b>חייבת</b> להשתמש ב- <code>return</code> כדי לשלוח אותה חזרה לתוכנית הראשית (ויש לשמור או להדפיס אותה!).</p>
+            
+            <div class="bg-gray-900 p-8 rounded-xl shadow-2xl border-2 border-green-900 flex-grow flex flex-col justify-center">
+<pre class="text-3xl leading-relaxed"><code><span class="comment">// 1. הגדרת הפעולה (מסוג int)</span>
+<span class="keyword">public static int</span> <span class="method">GetArea</span>(<span class="keyword">int</span> width, <span class="keyword">int</span> height)
+{
+    <span class="keyword">int</span> area = width * height;
+    
+    <span class="keyword">return</span> area; <span class="comment">// התאמה מלאה! מחזירים int</span>
+}
+
+<span class="comment">// 2. התוכנית הראשית שמזמנת את הפעולה</span>
+<span class="keyword">public static void</span> <span class="main-method">Main</span>(<span class="keyword">string</span>[] args)
+{
+    <span class="comment">/* שורת הזימון: שומרים את הערך שחזר בתוך משתנה חדש */</span>
+    <span class="keyword">int</span> result = <span class="method">GetArea</span>(<span class="number">4</span>, <span class="number">5</span>); 
+    
+    Console.WriteLine(<span class="string">"The area is: "</span> + result);
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 6: Level 1 -->
+        <div class="slide bg-white">
+            <div class="flex justify-between items-center border-b-4 border-blue-500 pb-2 mb-6">
+                <h2 class="text-5xl font-bold text-blue-800">תרגול רמה 1: חימום - הכרת המבנה</h2>
+                <span class="bg-green-100 text-green-800 text-xl font-bold px-4 py-2 rounded-full">קליל</span>
+            </div>
+            
+            <p class="text-3xl mb-4">ענו על הסעיפים הבאים. חשבו האם הפעולה צריכה להיות <code>void</code> או להחזיר ערך, ואילו פרמטרים היא צריכה.</p>
+
+            <div class="space-y-6 overflow-y-auto h-[60vh] pr-2">
+                <!-- Q1 -->
+                <div class="bg-gray-50 border border-gray-200 p-6 rounded-lg shadow-sm">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h4 class="font-bold text-2xl mb-2">שאלה 1</h4>
+                            <p class="text-xl">כתבו פעולה בשם <code>PrintGreeting</code> המדפיסה את המשפט "Welcome to C# Methods!". אין צורך להחזיר ערך ואין צורך לקבל נתונים.</p>
+                        </div>
+                        <button onclick="toggleSolution('sol1')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded text-xl transition">הצג פתרון</button>
+                    </div>
+                    <div id="sol1" class="solution-content text-2xl">
+<pre><code><span class="keyword">public static void</span> <span class="method">PrintGreeting</span>()
+{
+    Console.WriteLine(<span class="string">"Welcome to C# Methods!"</span>);
+}</code></pre>
+                    </div>
+                </div>
+
+                <!-- Q2 -->
+                <div class="bg-gray-50 border border-gray-200 p-6 rounded-lg shadow-sm">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h4 class="font-bold text-2xl mb-2">שאלה 2</h4>
+                            <p class="text-xl">כתבו פעולה המקבלת שני מספרים שלמים ומחזירה את סכומם.</p>
+                        </div>
+                        <button onclick="toggleSolution('sol2')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded text-xl transition">הצג פתרון</button>
+                    </div>
+                    <div id="sol2" class="solution-content text-2xl">
+<pre><code><span class="keyword">public static int</span> <span class="method">SumNumbers</span>(<span class="keyword">int</span> a, <span class="keyword">int</span> b)
+{
+    <span class="keyword">return</span> a + b;
+}</code></pre>
+                    </div>
+                </div>
+
+                <!-- Q3 -->
+                <div class="bg-gray-50 border border-gray-200 p-6 rounded-lg shadow-sm">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h4 class="font-bold text-2xl mb-2">שאלה 3</h4>
+                            <p class="text-xl">כתבו פעולה המקבלת שלושה מספרים ממשיים (double) ומחזירה את הממוצע שלהם.</p>
+                        </div>
+                        <button onclick="toggleSolution('sol3')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded text-xl transition">הצג פתרון</button>
+                    </div>
+                    <div id="sol3" class="solution-content text-2xl">
+<pre><code><span class="keyword">public static double</span> <span class="method">GetAverage</span>(<span class="keyword">double</span> num1, <span class="keyword">double</span> num2, <span class="keyword">double</span> num3)
+{
+    <span class="keyword">return</span> (num1 + num2 + num3) / <span class="number">3.0</span>;
+}</code></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Level 2 -->
+        <div class="slide bg-white">
+            <div class="flex justify-between items-center border-b-4 border-blue-500 pb-2 mb-6">
+                <h2 class="text-5xl font-bold text-blue-800">תרגול רמה 2: שילוב תנאים (If/Else)</h2>
+                <span class="bg-yellow-100 text-yellow-800 text-xl font-bold px-4 py-2 rounded-full">בינוני</span>
+            </div>
+            
+            <p class="text-3xl mb-4">שימוש בפעולות מסוג <code>bool</code> (מחזירות true/false) ולוגיקה בסיסית.</p>
+
+            <div class="space-y-6 overflow-y-auto h-[60vh] pr-2">
+                <!-- Q4 -->
+                <div class="bg-gray-50 border border-gray-200 p-6 rounded-lg shadow-sm">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h4 class="font-bold text-2xl mb-2">שאלה 4</h4>
+                            <p class="text-xl">כתבו פעולה בשם <code>IsEven</code> המקבלת מספר שלם ומחזירה <code>true</code> אם הוא זוגי, ו-<code>false</code> אם הוא אי-זוגי.</p>
+                        </div>
+                        <button onclick="toggleSolution('sol4')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded text-xl transition">הצג פתרון</button>
+                    </div>
+                    <div id="sol4" class="solution-content text-2xl">
+<pre><code><span class="keyword">public static bool</span> <span class="method">IsEven</span>(<span class="keyword">int</span> num)
+{
+    <span class="keyword">if</span> (num % <span class="number">2</span> == <span class="number">0</span>)
+        <span class="keyword">return true</span>;
+    <span class="keyword">else</span>
+        <span class="keyword">return false</span>;
+        
+    <span class="comment">// דרך מקוצרת ומומלצת: return num % 2 == 0;</span>
+}</code></pre>
+                    </div>
+                </div>
+
+                <!-- Q5 -->
+                <div class="bg-gray-50 border border-gray-200 p-6 rounded-lg shadow-sm">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h4 class="font-bold text-2xl mb-2">שאלה 5</h4>
+                            <p class="text-xl">כתבו פעולה המקבלת שני מספרים שלמים ומחזירה את המספר הגדול מביניהם.</p>
+                        </div>
+                        <button onclick="toggleSolution('sol5')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded text-xl transition">הצג פתרון</button>
+                    </div>
+                    <div id="sol5" class="solution-content text-2xl">
+<pre><code><span class="keyword">public static int</span> <span class="method">GetMax</span>(<span class="keyword">int</span> a, <span class="keyword">int</span> b)
+{
+    <span class="keyword">if</span> (a > b)
+        <span class="keyword">return</span> a;
+    <span class="keyword">return</span> b; <span class="comment">// אין חובה לכתוב else כי ה-return הקודם קוטע את הפעולה</span>
+}</code></pre>
+                    </div>
+                </div>
+
+                <!-- Q6 -->
+                <div class="bg-gray-50 border border-gray-200 p-6 rounded-lg shadow-sm">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h4 class="font-bold text-2xl mb-2">שאלה 6 (אתגר)</h4>
+                            <p class="text-xl">כתבו פעולה בשם <code>IsPositiveTwoDigit</code> המקבלת מספר ומחזירה <code>true</code> רק אם הוא גם חיובי וגם דו-ספרתי.</p>
+                        </div>
+                        <button onclick="toggleSolution('sol6')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded text-xl transition">הצג פתרון</button>
+                    </div>
+                    <div id="sol6" class="solution-content text-2xl">
+<pre><code><span class="keyword">public static bool</span> <span class="method">IsPositiveTwoDigit</span>(<span class="keyword">int</span> num)
+{
+    <span class="keyword">return</span> (num >= <span class="number">10</span> && num <= <span class="number">99</span>);
+}</code></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 8: Level 3 -->
+        <div class="slide bg-white">
+            <div class="flex justify-between items-center border-b-4 border-blue-500 pb-2 mb-6">
+                <h2 class="text-5xl font-bold text-blue-800">תרגול רמה 3: לולאות בתוך פעולות</h2>
+                <span class="bg-orange-100 text-orange-800 text-xl font-bold px-4 py-2 rounded-full">מתקדם</span>
+            </div>
+            
+            <p class="text-3xl mb-4">שימוש בלולאות <code>for</code> ו- <code>while</code> בתוך גוף הפעולה.</p>
+
+            <div class="space-y-6 overflow-y-auto h-[60vh] pr-2">
+                <!-- Q7 -->
+                <div class="bg-gray-50 border border-gray-200 p-6 rounded-lg shadow-sm">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h4 class="font-bold text-2xl mb-2">שאלה 7</h4>
+                            <p class="text-xl">כתבו פעולה בשם <code>PrintNumbers</code> המקבלת מספר שלם חיובי <code>n</code>, ומדפיסה את כל המספרים מ-1 ועד <code>n</code> בשורה אחת עם רווחים.</p>
+                        </div>
+                        <button onclick="toggleSolution('sol7')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded text-xl transition">הצג פתרון</button>
+                    </div>
+                    <div id="sol7" class="solution-content text-2xl">
+<pre><code><span class="keyword">public static void</span> <span class="method">PrintNumbers</span>(<span class="keyword">int</span> n)
+{
+    <span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="number">1</span>; i <= n; i++)
+    {
+        Console.Write(i + <span class="string">" "</span>);
+    }
+    Console.WriteLine();
+}</code></pre>
+                    </div>
+                </div>
+
+                <!-- Q8 -->
+                <div class="bg-gray-50 border border-gray-200 p-6 rounded-lg shadow-sm">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h4 class="font-bold text-2xl mb-2">שאלה 8</h4>
+                            <p class="text-xl">כתבו פעולה המקבלת מספר שלם חיובי ומחזירה את העצרת שלו (למשל: עצרת של 4 זה 1*2*3*4 = 24).</p>
+                        </div>
+                        <button onclick="toggleSolution('sol8')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded text-xl transition">הצג פתרון</button>
+                    </div>
+                    <div id="sol8" class="solution-content text-2xl">
+<pre><code><span class="keyword">public static int</span> <span class="method">Factorial</span>(<span class="keyword">int</span> num)
+{
+    <span class="keyword">int</span> fact = <span class="number">1</span>;
+    <span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="number">1</span>; i <= num; i++)
+    {
+        fact = fact * i;
+    }
+    <span class="keyword">return</span> fact;
+}</code></pre>
+                    </div>
+                </div>
+
+                <!-- Q9 -->
+                <div class="bg-gray-50 border border-gray-200 p-6 rounded-lg shadow-sm">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h4 class="font-bold text-2xl mb-2">שאלה 9 (פירוק מספר)</h4>
+                            <p class="text-xl">כתבו פעולה המקבלת מספר ומחזירה את <b>כמות הספרות</b> שבו. (רמז: לולאת while המצמצמת את המספר ב-10).</p>
+                        </div>
+                        <button onclick="toggleSolution('sol9')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded text-xl transition">הצג פתרון</button>
+                    </div>
+                    <div id="sol9" class="solution-content text-2xl">
+<pre><code><span class="keyword">public static int</span> <span class="method">CountDigits</span>(<span class="keyword">int</span> num)
+{
+    <span class="keyword">if</span> (num == <span class="number">0</span>) <span class="keyword">return</span> <span class="number">1</span>; <span class="comment">// מקרה קצה ל-0</span>
+    
+    <span class="keyword">int</span> count = <span class="number">0</span>;
+    <span class="keyword">while</span> (num != <span class="number">0</span>)
+    {
+        count++;
+        num = num / <span class="number">10</span>;
+    }
+    <span class="keyword">return</span> count;
+}</code></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: Arrays Intro -->
+        <div class="slide bg-white">
+            <h2 class="text-5xl font-bold text-blue-800 mb-6 border-b-4 border-blue-500 pb-2 inline-block">מערכים כפרמטרים</h2>
+            
+            <p class="text-3xl mb-6">מערך הוא אוסף של נתונים. כאשר אנו מעבירים מערך לפעולה, הפעולה יכולה לעבור על איבריו, לחשב נתונים, ואפילו לשנות אותם.</p>
+
+            <div class="bg-gray-900 p-6 rounded-xl shadow mb-6 border-4 border-gray-700">
+                <h3 class="text-3xl text-white font-bold mb-3">איך מגדירים שהפעולה מקבלת מערך?</h3>
+<pre class="text-2xl"><code><span class="keyword">public static int</span> <span class="method">SumArray</span>(<span class="keyword">int</span>[] arr)
+{
+    <span class="keyword">int</span> sum = <span class="number">0</span>;
+    <span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="number">0</span>; i < arr.Length; i++)
+    {
+        sum += arr[i];
+    }
+    <span class="keyword">return</span> sum;
+}</code></pre>
+            </div>
+            
+            <div class="bg-blue-50 border-r-4 border-blue-500 p-4">
+                <h4 class="font-bold text-2xl text-blue-800">דגש חשוב למבחן:</h4>
+                <p class="text-2xl">כאשר מערך עובר כפרמטר לפעולה, הוא עובר כ- <b>Reference (התייחסות)</b>. בניגוד למספר רגיל (int), אם נשנה את תוכן המערך בתוך הפעולה (למשל <code>arr[0] = 5;</code>) - השינוי יורגש גם בתוכנית הראשית!</p>
+            </div>
+        </div>
+
+        <!-- Slide 10: Level 4 -->
+        <div class="slide bg-white">
+            <div class="flex justify-between items-center border-b-4 border-blue-500 pb-2 mb-6">
+                <h2 class="text-5xl font-bold text-blue-800">תרגול רמה 4: עבודה עם מערכים</h2>
+                <span class="bg-purple-100 text-purple-800 text-xl font-bold px-4 py-2 rounded-full">רמת מבחן</span>
+            </div>
+
+            <div class="space-y-6 overflow-y-auto h-[70vh] pr-2">
+                <!-- Q10 -->
+                <div class="bg-gray-50 border border-gray-200 p-6 rounded-lg shadow-sm">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h4 class="font-bold text-2xl mb-2">שאלה 10 (חיפוש מקסימום)</h4>
+                            <p class="text-xl">כתבו פעולה המקבלת מערך של שלמים ומחזירה את הערך הגדול ביותר (המקסימלי) במערך. ניתן להניח שהמערך אינו ריק.</p>
+                        </div>
+                        <button onclick="toggleSolution('sol10')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded text-xl transition">הצג פתרון</button>
+                    </div>
+                    <div id="sol10" class="solution-content text-2xl">
+<pre><code><span class="keyword">public static int</span> <span class="method">GetMaxValue</span>(<span class="keyword">int</span>[] arr)
+{
+    <span class="keyword">int</span> max = arr[<span class="number">0</span>];
+    <span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="number">1</span>; i < arr.Length; i++)
+    {
+        <span class="keyword">if</span> (arr[i] > max)
+        {
+            max = arr[i];
+        }
+    }
+    <span class="keyword">return</span> max;
+}</code></pre>
+                    </div>
+                </div>
+
+                <!-- Q11 -->
+                <div class="bg-gray-50 border border-gray-200 p-6 rounded-lg shadow-sm">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h4 class="font-bold text-2xl mb-2">שאלה 11 (חיפוש ליניארי)</h4>
+                            <p class="text-xl">כתבו פעולה המקבלת מערך של שלמים ומספר נוסף <code>x</code>. הפעולה תחזיר <code>true</code> אם המספר x נמצא במערך, ו-<code>false</code> אחרת.</p>
+                        </div>
+                        <button onclick="toggleSolution('sol11')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded text-xl transition">הצג פתרון</button>
+                    </div>
+                    <div id="sol11" class="solution-content text-2xl">
+<pre><code><span class="keyword">public static bool</span> <span class="method">IsExists</span>(<span class="keyword">int</span>[] arr, <span class="keyword">int</span> x)
+{
+    <span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="number">0</span>; i < arr.Length; i++)
+    {
+        <span class="keyword">if</span> (arr[i] == x)
+        {
+            <span class="keyword">return true</span>; <span class="comment">// מצאנו, עוצרים מיד ומחזירים true</span>
+        }
+    }
+    <span class="keyword">return false</span>; <span class="comment">// סיימנו את הלולאה ולא מצאנו</span>
+}</code></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 11: Level 5 - Advanced -->
+        <div class="slide bg-white">
+            <div class="flex justify-between items-center border-b-4 border-gray-800 pb-2 mb-6">
+                <h2 class="text-5xl font-bold text-gray-800">תרגול רמה 5: אתגרים מורכבים</h2>
+                <span class="bg-gray-800 text-white text-xl font-bold px-4 py-2 rounded-full">מאתגר</span>
+            </div>
+
+            <div class="space-y-6 overflow-y-auto h-[70vh] pr-2">
+                <!-- Q12 -->
+                <div class="bg-gray-50 border border-gray-200 p-6 rounded-lg shadow-sm">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h4 class="font-bold text-2xl mb-2">שאלה 12 (פעולה הקוראת לפעולה)</h4>
+                            <p class="text-xl leading-relaxed">
+                            כתבו תוכנית המדגימה "שרשרת זימונים":<br>
+                            התוכנית הראשית (Main) קוראת לפעולה בשם <code>PrintIsSumEven(int num)</code>.
+                            פעולה זו בודקת האם סכום הספרות של המספר זוגי ומדפיסה הודעה למסך. <br>
+                            לצורך חישוב סכום הספרות, עליה <b>לזמן פעולה נוספת</b> שכתבתם בשם <code>SumOfDigits(int num)</code>.<br>
+                            בסיום ההדפסה, הריצה חוזרת לתוכנית הראשית (Main).
+                            </p>
+                        </div>
+                        <button onclick="toggleSolution('sol12')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded text-xl transition">הצג פתרון</button>
+                    </div>
+                    <div id="sol12" class="solution-content text-2xl">
+<pre><code><span class="comment">// 1. פעולת העזר: מקבלת מספר ומחזירה את סכום ספרותיו</span>
+<span class="keyword">public static int</span> <span class="method">SumOfDigits</span>(<span class="keyword">int</span> num)
+{
+    <span class="keyword">int</span> sum = <span class="number">0</span>;
+    <span class="keyword">while</span> (num > <span class="number">0</span>)
+    {
+        sum += num % <span class="number">10</span>;
+        num /= <span class="number">10</span>;
+    }
+    <span class="keyword">return</span> sum;
+}
+
+<span class="comment">// 2. הפעולה הראשית: מזמנת את פעולת העזר לבצע חישוב ומדפיסה</span>
+<span class="keyword">public static void</span> <span class="method">PrintIsSumEven</span>(<span class="keyword">int</span> num)
+{
+    <span class="comment">/* זימון פעולה מתוך פעולה אחרת! */</span>
+    <span class="keyword">int</span> sum = <span class="method">SumOfDigits</span>(num);
+    
+    <span class="keyword">if</span> (sum % <span class="number">2</span> == <span class="number">0</span>)
+        Console.WriteLine(<span class="string">"The sum of digits is Even!"</span>);
+    <span class="keyword">else</span>
+        Console.WriteLine(<span class="string">"The sum of digits is Odd!"</span>);
+}
+
+<span class="comment">// 3. התוכנית מתחילה ומסתיימת כאן</span>
+<span class="keyword">public static void</span> <span class="main-method">Main</span>(<span class="keyword">string</span>[] args)
+{
+    Console.WriteLine(<span class="string">"Starting program..."</span>);
+    <span class="method">PrintIsSumEven</span>(<span class="number">354</span>); <span class="comment">// 3+5+4=12 -> יודפס זוגי</span>
+    Console.WriteLine(<span class="string">"Back to Main. Program ended."</span>);
+}</code></pre>
+                    </div>
+                </div>
+
+                <!-- Q13 -->
+                <div class="bg-gray-50 border border-gray-200 p-6 rounded-lg shadow-sm">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h4 class="font-bold text-2xl mb-2">שאלה 13 (חיפוש מקסימום בעזרת Math.Max)</h4>
+                            <p class="text-xl leading-relaxed">
+                            כתבו פעולה המקבלת מערך של שלמים (int) ומבצעת חיפוש לערך המקסימלי במערך.<br>
+                            <b>תנאי חובה:</b> חובה להשתמש בפעולה המובנית <code>Math.Max(a, b)</code> אשר יודעת לקבל כל פעם <b>רק 2 מספרים</b> ולהחזיר את הגדול מביניהם.
+                            </p>
+                        </div>
+                        <button onclick="toggleSolution('sol13')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded text-xl transition">הצג פתרון</button>
+                    </div>
+                    <div id="sol13" class="solution-content text-2xl">
+<pre><code><span class="keyword">public static int</span> <span class="method">GetMaxUsingMath</span>(<span class="keyword">int</span>[] arr)
+{
+    <span class="comment">// מתחילים את המקסימום עם הערך של התא הראשון</span>
+    <span class="keyword">int</span> currentMax = arr[<span class="number">0</span>];
+    
+    <span class="comment">// עוברים על שאר התאים במערך</span>
+    <span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="number">1</span>; i < arr.Length; i++)
+    {
+        <span class="comment">// Math.Max מקבלת בדיוק 2 פרמטרים ומחזירה את הגדול</span>
+        <span class="comment">// בכל איטרציה אנו שולחים לה את המקסימום שמצאנו עד כה</span>
+        <span class="comment">// ואת האיבר הבא בתור. התוצאה נשמרת בחזרה למקסימום הנוכחי.</span>
+        
+        currentMax = Math.Max(currentMax, arr[i]);
+    }
+    
+    <span class="keyword">return</span> currentMax;
+}</code></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 12: Level 6 - Algorithmic Strings -->
+        <div class="slide bg-white">
+            <div class="flex justify-between items-center border-b-4 border-teal-500 pb-2 mb-6">
+                <h2 class="text-5xl font-bold text-teal-800">תרגול רמה 6: חשיבה אלגוריתמית (מחרוזות)</h2>
+                <span class="bg-teal-100 text-teal-800 text-xl font-bold px-4 py-2 rounded-full">מצוינות</span>
+            </div>
+
+            <div class="space-y-6 overflow-y-auto h-[70vh] pr-2">
+                <!-- Q14 -->
+                <div class="bg-gray-50 border border-gray-200 p-6 rounded-lg shadow-sm">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h4 class="font-bold text-2xl mb-2">שאלה 14 (כיווץ מחרוזת - String Compression)</h4>
+                            <p class="text-xl leading-relaxed">
+                            כתבו פעולה <code>CompressString</code> המקבלת מחרוזת של אותיות באנגלית, ומחזירה מחרוזת "מכווצת" שבה כל רצף אותיות מוחלף באות ולצידה אורך הרצף.
+                            <br><b>לדוגמה:</b> עבור הקלט <span dir="ltr" class="font-bold font-mono">"AAABBC"</span> הפעולה תחזיר <span dir="ltr" class="font-bold font-mono">"A3B2C1"</span>.
+                            </p>
+                        </div>
+                        <button onclick="toggleSolution('sol14')" class="bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 px-6 rounded text-xl transition">הצג פתרון</button>
+                    </div>
+                    <div id="sol14" class="solution-content text-2xl">
+                        <p class="mb-3 text-lg font-bold text-teal-700">הסבר אלגוריתמי: נעבור בלולאה. נספור כמה פעמים התו הנוכחי חוזר. ברגע שהתו משתנה, נשרשר את התו והמונה לתוצאה, ונאפס את המונה.</p>
+<pre><code><span class="keyword">public static string</span> <span class="method">CompressString</span>(<span class="keyword">string</span> str)
+{
+    <span class="keyword">if</span> (str.Length == <span class="number">0</span>) <span class="keyword">return</span> <span class="string">""</span>; <span class="comment">// הגנה מפני מחרוזת ריקה</span>
+    
+    <span class="keyword">string</span> result = <span class="string">""</span>;
+    <span class="keyword">int</span> count = <span class="number">1</span>;
+    <span class="keyword">char</span> currentChar = str[<span class="number">0</span>];
+
+    <span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="number">1</span>; i < str.Length; i++)
+    {
+        <span class="keyword">if</span> (str[i] == currentChar)
+        {
+            count++; <span class="comment">// הרצף ממשיך</span>
+        }
+        <span class="keyword">else</span>
+        {
+            <span class="comment">// הרצף נשבר. מוסיפים לתוצאה ומתחילים ספירה חדשה</span>
+            result = result + currentChar + count;
+            currentChar = str[i];
+            count = <span class="number">1</span>;
+        }
+    }
+    <span class="comment">// חשוב! לא לשכוח לשרשר את הרצף האחרון שהלולאה סיימה לעבור עליו</span>
+    result = result + currentChar + count;
+    
+    <span class="keyword">return</span> result;
+}</code></pre>
+                    </div>
+                </div>
+
+                <!-- Q15 -->
+                <div class="bg-gray-50 border border-gray-200 p-6 rounded-lg shadow-sm">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h4 class="font-bold text-2xl mb-2">שאלה 15 (היפוך סדר מילים במשפט)</h4>
+                            <p class="text-xl leading-relaxed">
+                            כתבו פעולה <code>ReverseWords</code> המקבלת מחרוזת המייצגת משפט (מילים מופרדות ברווח). הפעולה צריכה להחזיר מחרוזת שבה <b>סדר המילים הפוך</b>.
+                            <br><b>לדוגמה:</b> עבור <span dir="ltr" class="font-bold font-mono">"The weather is nice"</span> יוחזר <span dir="ltr" class="font-bold font-mono">"nice is weather The"</span>.
+                            <br>(רמז: השתמשו בפעולה <code>Split(' ')</code> המחלקת את המחרוזת למערך של מילים).
+                            </p>
+                        </div>
+                        <button onclick="toggleSolution('sol15')" class="bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 px-6 rounded text-xl transition">הצג פתרון</button>
+                    </div>
+                    <div id="sol15" class="solution-content text-2xl">
+<pre><code><span class="keyword">public static string</span> <span class="method">ReverseWords</span>(<span class="keyword">string</span> sentence)
+{
+    <span class="comment">// הפעולה Split מפרקת את המחרוזת למערך, כל איבר הוא מילה</span>
+    <span class="keyword">string</span>[] words = sentence.Split(<span class="string">' '</span>);
+    <span class="keyword">string</span> reversed = <span class="string">""</span>;
+
+    <span class="comment">// רצים על מערך המילים מהסוף להתחלה</span>
+    <span class="keyword">for</span> (<span class="keyword">int</span> i = words.Length - <span class="number">1</span>; i >= <span class="number">0</span>; i--)
+    {
+        reversed += words[i];
+        
+        <span class="comment">// הוספת רווח לאחר כל מילה, מלבד המילה האחרונה ששורשרה</span>
+        <span class="keyword">if</span> (i > <span class="number">0</span>) 
+        {
+            reversed += <span class="string">" "</span>;
+        }
+    }
+    
+    <span class="keyword">return</span> reversed;
+}</code></pre>
+                    </div>
+                </div>
+
+                <!-- Q16 -->
+                <div class="bg-gray-50 border border-gray-200 p-6 rounded-lg shadow-sm">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h4 class="font-bold text-2xl mb-2">שאלה 16 (חילוץ הודעה מוסתרת / Parsing)</h4>
+                            <p class="text-xl leading-relaxed">
+                            כתבו פעולה <code>ExtractMessage</code> המקבלת שלוש מחרוזות: טקסט מלא, מחרוזת התחלה, ומחרוזת סיום. <br>על הפעולה לחלץ ולהחזיר את תת-המחרוזת שנמצאת <b>בדיוק בין</b> מחרוזת ההתחלה למחרוזת הסיום בטקסט. (נניח שהן תמיד קיימות ותקינות).
+                            <br><b>לדוגמה:</b>
+                            <br>טקסט: <span dir="ltr" class="font-bold font-mono">"Hello [TAG]secret code[/TAG] world"</span>
+                            <br>התחלה: <span dir="ltr" class="font-bold font-mono">"[TAG]"</span>, סיום: <span dir="ltr" class="font-bold font-mono">"[/TAG]"</span>
+                            <br>תוצאה: <span dir="ltr" class="font-bold font-mono">"secret code"</span>
+                            </p>
+                        </div>
+                        <button onclick="toggleSolution('sol16')" class="bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 px-6 rounded text-xl transition">הצג פתרון</button>
+                    </div>
+                    <div id="sol16" class="solution-content text-2xl">
+                        <p class="mb-3 text-lg font-bold text-teal-700">הסבר אלגוריתמי: נמצא בעזרת IndexOf את אינדקס ההתחלה. כדי לחתוך נכון, נצטרך להתקדם מעבר למחרוזת ההתחלה. לאחר מכן נחשב את אינדקס הסיום, ונשתמש ב- Substring.</p>
+<pre><code><span class="keyword">public static string</span> <span class="method">ExtractMessage</span>(<span class="keyword">string</span> text, <span class="keyword">string</span> startTag, <span class="keyword">string</span> endTag)
+{
+    <span class="comment">// מציאת המיקום של תגית ההתחלה</span>
+    <span class="keyword">int</span> startIndex = text.IndexOf(startTag);
+    
+    <span class="comment">// קידום האינדקס כך שיצביע לאחרי תגית ההתחלה (לתוך ההודעה עצמה)</span>
+    startIndex = startIndex + startTag.Length;
+    
+    <span class="comment">// מציאת תגית הסיום, החל מאינדקס ההתחלה שמצאנו</span>
+    <span class="keyword">int</span> endIndex = text.IndexOf(endTag, startIndex);
+    
+    <span class="comment">// אורך ההודעה לחילוץ הוא המרחק בין אינדקס הסיום לאינדקס ההתחלה</span>
+    <span class="keyword">int</span> lengthToCut = endIndex - startIndex;
+    
+    <span class="comment">// שימוש בפעולה Substring (מאיפה להתחיל, כמה לחתוך)</span>
+    <span class="keyword">return</span> text.Substring(startIndex, lengthToCut);
+}</code></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 13: Exam Question 1 -->
+        <div class="slide bg-white">
+            <div class="flex justify-between items-center border-b-4 border-red-500 pb-2 mb-6">
+                <h2 class="text-5xl font-bold text-red-800">הכנה למבחן (משאלות עבר)</h2>
+                <span class="bg-red-100 text-red-800 text-xl font-bold px-4 py-2 rounded-full">מבחן רגיל</span>
+            </div>
+            
+            <div class="bg-red-50 p-6 rounded-lg border border-red-200 mb-4 h-[70vh] overflow-y-auto">
+                <h3 class="text-3xl font-bold mb-4">שאלה מתוך מבחן (הותאמה לפעולות): ספירת רצפים</h3>
+                <p class="text-2xl mb-4 leading-relaxed">
+                    סדרה של מספרים מורכבת מ-0 ו-1 בלבד.
+                    <br>כתבו פעולה בשם <code>CountOnesSequences</code> המקבלת <b>מערך</b> של שלמים המכיל רק 0 ו-1.
+                    <br>הפעולה תחזיר מספר שלם המציין את מנין הרצפים של 1 שהיו במערך.
+                    <br>רצף של 1 יכול להיות באורך 1 או יותר ומופרד ב-0 אחד או יותר.
+                </p>
+                <div class="bg-white p-4 border rounded shadow-sm mb-4 inline-block text-2xl" dir="ltr">
+                    Example array: {1, 1, 1, 0, 1, 0, 1, 1, 0}<br>
+                    Output should be: 3
+                </div>
+
+                <div class="text-center mt-4">
+                    <button onclick="toggleSolution('solExam1')" class="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-6 rounded-full text-2xl shadow-lg transition transform hover:scale-105">חשיפת פתרון מלא</button>
+                </div>
+
+                <div id="solExam1" class="solution-content mt-6 text-2xl">
+                    <p class="mb-2 font-bold">הרעיון: לזהות את "תחילת" הרצף. תחילת רצף קורית כאשר יש 1, והאיבר לפניו הוא 0 (או שהוא האיבר הראשון במערך).</p>
+<pre><code><span class="keyword">public static int</span> <span class="method">CountOnesSequences</span>(<span class="keyword">int</span>[] arr)
+{
+    <span class="keyword">int</span> count = <span class="number">0</span>;
+    <span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="number">0</span>; i < arr.Length; i++)
+    {
+        <span class="comment">// בודקים האם אנחנו בתחילת רצף</span>
+        <span class="keyword">if</span> (arr[i] == <span class="number">1</span>)
+        {
+            <span class="comment">// תחילת רצף היא: או שאנחנו בתא הראשון, או שהתא הקודם היה 0</span>
+            <span class="keyword">if</span> (i == <span class="number">0</span> || arr[i - <span class="number">1</span>] == <span class="number">0</span>)
+            {
+                count++;
+            }
+        }
+    }
+    <span class="keyword">return</span> count;
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 14: Exam Question 2 -->
+        <div class="slide bg-white">
+            <div class="flex justify-between items-center border-b-4 border-red-500 pb-2 mb-6">
+                <h2 class="text-5xl font-bold text-red-800">הכנה למבחן: עבודה עם מחרוזות</h2>
+                <span class="bg-red-100 text-red-800 text-xl font-bold px-4 py-2 rounded-full">מבחן רגיל</span>
+            </div>
+            
+            <div class="bg-red-50 p-6 rounded-lg border border-red-200 mb-4 h-[70vh] overflow-y-auto">
+                <h3 class="text-3xl font-bold mb-4">שאלת בדיקת תקינות אימייל</h3>
+                <p class="text-2xl mb-4">
+                    כתבו פעולה <code>IsValidEmail(string email)</code> המקבלת מחרוזת ומחזירה <code>true</code> אם הכתובת חוקית, אחרת <code>false</code>.
+                    <br>תנאים (פשוטים לצורך התרגיל):
+                    <ul class="list-disc list-inside mr-4 mb-4 text-2xl">
+                        <li>מכילה '@' (לפחות פעם אחת)</li>
+                        <li>מכילה '.' (נקודה)</li>
+                        <li>ה-'@' מופיע לפני הנקודה</li>
+                    </ul>
+                    *(הערה: לשם הפשטות השתמשנו ב- IndexOf).*
+                </p>
+
+                <div class="text-center mt-4">
+                    <button onclick="toggleSolution('solExam2')" class="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-6 rounded-full text-2xl shadow-lg transition transform hover:scale-105">חשיפת פתרון מלא</button>
+                </div>
+
+                <div id="solExam2" class="solution-content mt-6 text-2xl">
+<pre><code><span class="keyword">public static bool</span> <span class="method">IsValidEmail</span>(<span class="keyword">string</span> email)
+{
+    <span class="keyword">int</span> atIndex = email.IndexOf(<span class="string">'@'</span>);
+    <span class="keyword">int</span> dotIndex = email.IndexOf(<span class="string">'.'</span>, atIndex); <span class="comment">// מחפש נקודה רק אחרי ה- @</span>
+    
+    <span class="comment">// IndexOf מחזיר -1 אם התו לא נמצא</span>
+    <span class="keyword">if</span> (atIndex != <span class="number">-1</span> && dotIndex != <span class="number">-1</span>)
+    {
+        <span class="keyword">return true</span>; <span class="comment">// ה-@ נמצא, והנקודה נמצאה אחריו</span>
+    }
+    
+    <span class="keyword">return false</span>;
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 15: Bagrut 1 - Tracing -->
+        <div class="slide bg-white">
+            <div class="flex justify-between items-center border-b-4 border-indigo-500 pb-2 mb-6">
+                <h2 class="text-5xl font-bold text-indigo-800">הכנה לבגרות (899371): שאלת מעקב</h2>
+                <span class="bg-indigo-100 text-indigo-800 text-xl font-bold px-4 py-2 rounded-full">בגרות 899371</span>
+            </div>
+            
+            <div class="bg-indigo-50 p-6 rounded-lg border border-indigo-200 mb-4 h-[70vh] overflow-y-auto">
+                <h3 class="text-3xl font-bold mb-4">שאלה 17: מעקב על לולאה ומערך ("פסגות")</h3>
+                <p class="text-2xl mb-4 leading-relaxed">
+                    לפניכם פעולה בשם <code>Secret</code> המקבלת מערך של מספרים שלמים.
+                    <br>עקבו אחר הפעולה (ניתן להיעזר בטבלת מעקב) עבור המערך הבא: <span dir="ltr" class="font-bold font-mono">{2, 5, 3, 8, 4, 4}</span>.
+                    <br>מה יוחזר בסיום הפעולה? הסבירו במשפט מה הפעולה עושה באופן כללי.
+                </p>
+
+                <div class="bg-gray-900 p-6 rounded-xl shadow mb-6 border-2 border-indigo-900">
+<pre class="text-2xl"><code><span class="keyword">public static int</span> <span class="method">Secret</span>(<span class="keyword">int</span>[] a)
+{
+    <span class="keyword">int</span> count = <span class="number">0</span>;
+    <span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="number">1</span>; i < a.Length - <span class="number">1</span>; i++)
+    {
+        <span class="keyword">if</span> (a[i] > a[i - <span class="number">1</span>] && a[i] > a[i + <span class="number">1</span>])
+        {
+            count++;
+        }
+    }
+    <span class="keyword">return</span> count;
+}</code></pre>
+                </div>
+
+                <div class="text-center mt-4">
+                    <button onclick="toggleSolution('solBagrut1')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-full text-2xl shadow-lg transition transform hover:scale-105">הצג מעקב ופתרון</button>
+                </div>
+
+                <div id="solBagrut1" class="solution-content mt-6 text-2xl">
+                    <p class="mb-3"><b>התשובה תהיה 2.</b></p>
+                    <p class="mb-3">
+                        <b>הסבר המעקב:</b> הלולאה רצה מאינדקס 1 ועד האינדקס לפני האחרון. בכל איטרציה היא בודקת האם התא הנוכחי <code>a[i]</code> <b>גדול</b> מהתא שלפניו <code>a[i-1]</code> <b>וגם</b> גדול מהתא שאחריו <code>a[i+1]</code>.
+                    </p>
+                    <ul class="list-disc list-inside mb-3">
+                        <li>עבור אינדקס 1 (הערך 5): גדול מ-2 וגדול מ-3. נספר! (count=1).</li>
+                        <li>עבור אינדקס 2 (הערך 3): לא גדול משכניו.</li>
+                        <li>עבור אינדקס 3 (הערך 8): גדול מ-3 וגדול מ-4. נספר! (count=2).</li>
+                        <li>עבור אינדקס 4 (הערך 4): לא גדול מהתא שאחריו.</li>
+                    </ul>
+                    <p class="font-bold text-indigo-700">מטרת הפעולה: ספירת כמות ה"פסגות" במערך (איבר שגדול ממש משני שכניו הצמודים).</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 16: Bagrut 2 - Arrays -->
+        <div class="slide bg-white">
+            <div class="flex justify-between items-center border-b-4 border-indigo-500 pb-2 mb-6">
+                <h2 class="text-5xl font-bold text-indigo-800">הכנה לבגרות (899371): אלגוריתמיקה במערכים</h2>
+                <span class="bg-indigo-100 text-indigo-800 text-xl font-bold px-4 py-2 rounded-full">בגרות 899371</span>
+            </div>
+            
+            <div class="bg-indigo-50 p-6 rounded-lg border border-indigo-200 mb-4 h-[70vh] overflow-y-auto">
+                <h3 class="text-3xl font-bold mb-4">שאלה 18: מערך מאוזן</h3>
+                <p class="text-2xl mb-4 leading-relaxed">
+                    מערך מוגדר כ-"מערך מאוזן" אם סכום האיברים במחצית הראשונה שלו שווה בדיוק לסכום האיברים במחצית השנייה שלו.
+                    <br>כתבו פעולה <code>IsBalanced</code> המקבלת מערך של שלמים (מובטח שאורך המערך הוא זוגי). הפעולה תחזיר <code>true</code> אם המערך מאוזן, ו- <code>false</code> אחרת.
+                    <br><b>לדוגמה:</b> עבור המערך <span dir="ltr" class="font-bold font-mono">{4, 1, 2, 3, 2, 0}</span>, מחצית ראשונה היא 4+1+2=7. מחצית שנייה היא 3+2+0=5. הפעולה תחזיר false.
+                </p>
+
+                <div class="text-center mt-8">
+                    <button onclick="toggleSolution('solBagrut2')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-full text-2xl shadow-lg transition transform hover:scale-105">חשיפת קוד בגרות</button>
+                </div>
+
+                <div id="solBagrut2" class="solution-content mt-6 text-2xl">
+                    <p class="mb-3 text-lg font-bold text-indigo-700">הסבר אלגוריתמי: נחשב את נקודת האמצע. נריץ לולאה אחת מ-0 עד האמצע שתסכום את החלק הראשון, ולולאה נוספת מהאמצע עד הסוף שתסכום את החלק השני. בסוף נשווה.</p>
+<pre><code><span class="keyword">public static bool</span> <span class="method">IsBalanced</span>(<span class="keyword">int</span>[] arr)
+{
+    <span class="keyword">int</span> sum1 = <span class="number">0</span>;
+    <span class="keyword">int</span> sum2 = <span class="number">0</span>;
+    
+    <span class="keyword">int</span> half = arr.Length / <span class="number">2</span>; <span class="comment">// חישוב מדויק של נקודת האמצע</span>
+
+    <span class="comment">// סכימת החצי הראשון</span>
+    <span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="number">0</span>; i < half; i++)
+    {
+        sum1 += arr[i];
+    }
+
+    <span class="comment">// סכימת החצי השני (מתחילים מהאמצע)</span>
+    <span class="keyword">for</span> (<span class="keyword">int</span> i = half; i < arr.Length; i++)
+    {
+        sum2 += arr[i];
+    }
+
+    <span class="comment">// אם הם שווים יוחזר true, אחרת יוחזר false</span>
+    <span class="keyword">return</span> sum1 == sum2; 
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 17: Bagrut 3 - Strings -->
+        <div class="slide bg-white">
+            <div class="flex justify-between items-center border-b-4 border-indigo-500 pb-2 mb-6">
+                <h2 class="text-5xl font-bold text-indigo-800">הכנה לבגרות (899371): אלגוריתמיקה במחרוזות</h2>
+                <span class="bg-indigo-100 text-indigo-800 text-xl font-bold px-4 py-2 rounded-full">בגרות 899371</span>
+            </div>
+            
+            <div class="bg-indigo-50 p-6 rounded-lg border border-indigo-200 mb-4 h-[70vh] overflow-y-auto">
+                <h3 class="text-3xl font-bold mb-4">שאלה 19: סיסמה חזקה (בדיקת תווים)</h3>
+                <p class="text-2xl mb-4 leading-relaxed">
+                    סיסמה מוגדרת כ"חזקה" אם היא עונה על כל התנאים הבאים יחד:
+                    <ul class="list-disc list-inside mb-4">
+                        <li>אורכה לפחות 8 תווים.</li>
+                        <li>היא מכילה לפחות אות אנגלית גדולה אחת (A-Z).</li>
+                        <li>היא מכילה לפחות ספרה אחת (0-9).</li>
+                    </ul>
+                    כתבו פעולה <code>IsStrongPassword</code> המקבלת מחרוזת, ומחזירה <code>true</code> אם היא סיסמה חזקה, ו-<code>false</code> אחרת. שימו לב שעליכם לגשת לתווים במחרוזת בדומה למערך.
+                </p>
+
+                <div class="text-center mt-8">
+                    <button onclick="toggleSolution('solBagrut3')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-full text-2xl shadow-lg transition transform hover:scale-105">חשיפת קוד בגרות</button>
+                </div>
+
+                <div id="solBagrut3" class="solution-content mt-6 text-2xl">
+                    <p class="mb-3 text-lg font-bold text-indigo-700">הסבר אלגוריתמי: נבדוק קודם את האורך (תנאי בסיסי). נשתמש בשני דגלים בוליאניים. נעבור על כל תו במחרוזת ונשאל (על פי קוד ה-ASCII שלו) האם הוא בטווח הספרות והאם הוא בטווח האותיות הגדולות.</p>
+<pre><code><span class="keyword">public static bool</span> <span class="method">IsStrongPassword</span>(<span class="keyword">string</span> pass)
+{
+    <span class="comment">// בדיקת תנאי האורך המינימלי</span>
+    <span class="keyword">if</span> (pass.Length < <span class="number">8</span>) 
+        <span class="keyword">return false</span>;
+
+    <span class="keyword">bool</span> hasDigit = <span class="keyword">false</span>;
+    <span class="keyword">bool</span> hasUpper = <span class="keyword">false</span>;
+
+    <span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="number">0</span>; i < pass.Length; i++)
+    {
+        <span class="comment">// בדיקה אם התו הנוכחי הוא ספרה</span>
+        <span class="keyword">if</span> (pass[i] >= <span class="string">'0'</span> && pass[i] <= <span class="string">'9'</span>)
+        {
+            hasDigit = <span class="keyword">true</span>;
+        }
+
+        <span class="comment">// בדיקה אם התו הנוכחי הוא אות גדולה</span>
+        <span class="keyword">if</span> (pass[i] >= <span class="string">'A'</span> && pass[i] <= <span class="string">'Z'</span>)
+        {
+            hasUpper = <span class="keyword">true</span>;
+        }
+    }
+
+    <span class="comment">// מחזירים אמת רק אם גם מצאנו ספרה וגם מצאנו אות גדולה</span>
+    <span class="keyword">return</span> hasDigit && hasUpper;
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 18: End -->
+        <div class="slide bg-gradient-to-br from-green-600 to-emerald-800 text-white justify-center items-center text-center">
+            <i class="fas fa-graduation-cap text-8xl mb-6 text-green-200"></i>
+            <h1 class="text-6xl font-extrabold mb-4 drop-shadow-lg">בהצלחה בבגרות ובמבחן!</h1>
+            <p class="text-3xl mt-4 max-w-2xl text-green-100">זכרו: כתיבת קוד מסודר בחלוקה לפעולות הופכת את התוכנית למקצועית, קריאה, וקלה בהרבה לפתרון באגים.</p>
+        </div>
+
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const counter = document.getElementById('slideCounter');
+
+        function updateSlide() {
+            slides.forEach((slide, index) => {
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                } else {
+                    slide.classList.remove('active');
+                }
+            });
+            counter.innerText = `${currentSlide + 1} / ${slides.length}`;
+        }
+
+        function nextSlide() {
+            if (currentSlide < slides.length - 1) {
+                currentSlide++;
+                updateSlide();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlide();
+            }
+        }
+
+        function toggleSolution(id) {
+            const sol = document.getElementById(id);
+            if (sol.style.display === 'block') {
+                sol.style.display = 'none';
+            } else {
+                sol.style.display = 'block';
+                // Scroll slightly to show the solution
+                sol.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') {
+                nextSlide(); 
+            } else if (e.key === 'ArrowRight') {
+                prevSlide(); 
+            }
+        });
+
+        // Initialize
+        updateSlide();
+    </script>
+</body>
+</html>
